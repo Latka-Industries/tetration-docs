@@ -178,9 +178,9 @@ Details: [Execution strategies](/query/execution).
 
 ## GPU (experimental)
 
-Use `--device auto` or set `execution.device` in the query document. Requires building with `tetration-metal` (macOS) or `tetration-gpu` (NVIDIA). CPU streaming fold remains the default for large selections.
+Use `--device auto` or set `execution.device` in the query document. Requires building with `tetration-metal` (macOS), `tetration-gpu` (NVIDIA), or `tetration-rocm` (AMD on Linux). CPU streaming fold remains the default for large selections.
 
-Tier-A/B dense `f32`/`f16` only. `var`/`std` stay on host SIMD. See [Execution strategies — GPU](/query/execution#gpu-routing-experimental).
+Tier-A/B dense `f32`/`f16` only. Only `sum`, `mean`, `min`, and `max` run on the GPU. See [Execution strategies — GPU](/query/execution#gpu-routing-experimental).
 
 ## Query history
 

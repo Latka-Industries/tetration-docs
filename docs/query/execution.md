@@ -192,10 +192,12 @@ tet query gpu.toml -t data.tet -x --device auto
 | Token | Behavior |
 |-------|----------|
 | `cpu` | Always host streaming fold |
-| `auto` | Metal (macOS) or CUDA device 0 when built; skips GPU below 64 MiB |
+| `auto` | Metal (macOS), CUDA, or ROCm device 0 when built; skips GPU below 64 MiB |
 | `metal` | Apple GPU when `tetration-metal` feature enabled |
 | `cuda` / `cuda:N` | NVIDIA when `tetration-gpu` enabled |
-| `cuda:multi` / `rocm:multi` | Shard chunks across visible devices |
+| `rocm` / `rocm:N` | AMD on Linux when `tetration-rocm` enabled |
+| `cuda:multi` | Shard chunks across visible devices |
+| `rocm:multi` | Runs on device 0 for now |
 
 CLI **`--device`** overrides `execution.device`.
 
@@ -204,9 +206,10 @@ Build features:
 ```bash
 cargo build --release --features tetration-metal   # macOS
 cargo build --release --features tetration-gpu     # NVIDIA
+cargo build --release --features tetration-rocm    # AMD on Linux
 ```
 
-**CPU streaming fold remains the default** for large selections. GPU does not accelerate tier-C ops, partial-axis fold on `f16`, or dtypes other than `f32`/`f16`. **`var` / `std`** use host SIMD even when GPU is routed (numerical stability).
+**CPU streaming fold remains the default** for large selections. Only full reductions with `sum`, `mean`, `min`, and `max` on `f32`/`f16` data run on the GPU. Everything else, including `count`, `var`, `std`, tier-C ops, and partial-axis folds, runs on the CPU.
 
 Fallback reasons appear in `execution.device_fallback_reason` (`gpu_feature_disabled`, `auto_below_size_threshold`, `gpu_unsupported_op`, …).
 
