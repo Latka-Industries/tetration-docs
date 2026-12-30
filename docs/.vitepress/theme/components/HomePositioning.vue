@@ -20,6 +20,13 @@ const lines = [
       <a href="/format/design-rationale">Why this shape</a>
       <span class="home-positioning__sep" aria-hidden="true">·</span>
       <a
+        href="https://latka-industries.github.io/tetration/dev/bench/"
+        target="_blank"
+        rel="noreferrer"
+        >Benchmarks</a
+      >
+      <span class="home-positioning__sep" aria-hidden="true">·</span>
+      <a
         href="https://bookshop.org/p/books/book-of-numbers-a-novel-joshua-cohen/af5aa739b0fac506?ean=9780812986655&next=t"
         target="_blank"
         rel="noreferrer"
