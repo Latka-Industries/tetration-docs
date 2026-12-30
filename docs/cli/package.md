@@ -1,6 +1,6 @@
 # tet ingest / publish / compact / pack / gc
 
-Local concurrent ingest into a `.tet.d` package (writer protocol v2): ingest → publish → optional pack / gc. Publish has dry-run, opt-in replace, and clearer overlap rejects. Identical-byte overlaps are allowed; differing bytes still reject.
+Local concurrent ingest into a `.tet.d` package (writer protocol v2): ingest → publish → optional pack / gc. Publish appends to `CURRENT` (carry-forward). Overwrite an existing dataset with `--replace`; remove one with `--drop`. Identical-byte overlaps are allowed; differing bytes still reject.
 
 ## Flow
 
@@ -38,22 +38,25 @@ Does **not** flip `CURRENT`. Differing-byte overlapping claims are rejected at p
 
 ## tet publish
 
-Freeze sealed staging parts → merge into `generations/<G>/packed.tet` → set `CURRENT`.
+Freeze sealed staging parts → merge the new ones onto the datasets in `CURRENT` → write `generations/<G>/packed.tet` → set `CURRENT`. Datasets already in `CURRENT` carry forward with their values and metadata, so `tet ingest` then `tet publish` appends whether or not `tet gc` ran. Parts an earlier publish applied are skipped.
 
 Publish takes an exclusive claim on `publishing/<G>` (heartbeat, stale window, force-only takeover) so a second host cannot flip `CURRENT` while the lock is live. Abort a stuck lock with `tet publish --abort --generation G` (removes `publishing/<G>/` without flipping `CURRENT`; refuses the generation named by `CURRENT`).
 
 Default remains reject-on-differing-overlap:
 
 - Overlap rejects include part ids, dataset name, and chunk ranges.
-- `--dry-run` runs claim / schema checks only (no seal, no `CURRENT` flip).
+- `--dry-run` runs claim / schema / metadata / drop checks only (no seal, no `CURRENT` flip).
 - Identical-byte claim overlaps are allowed (idempotent retry); differing bytes still reject.
-- `--replace DATASET` (repeatable) allows a dtype/shape change vs sealed `CURRENT` on G+1; sealed generations stay untouched.
+- A new part that disagrees with a published dataset of the same name is rejected unless you pass `--replace`.
+- `--replace DATASET` (repeatable) rebuilds that dataset from the new parts, discarding its `CURRENT` chunks and metadata. Allows dtype, shape, value, and metadata changes; sealed generations stay untouched.
+- `--drop DATASET` (repeatable) leaves that `CURRENT` dataset out of the new generation. Works with no staged parts. Fails if the name is unknown, is also replaced or newly staged, or if no dataset would remain.
 - Disjoint shard claims (`DatasetClaim::ranges`) can tile one dataset across parts.
 
 ```bash
 tet publish [OPTIONS] <PKG.tet.d>
 tet publish climate.tet.d --dry-run
 tet publish climate.tet.d --replace temp
+tet publish climate.tet.d --drop temp
 tet publish climate.tet.d --abort --generation 2
 ```
 
@@ -61,8 +64,9 @@ tet publish climate.tet.d --abort --generation 2
 |------|--------|
 | `--generation G` | Generation id (default: `CURRENT+1`, or `1`; required with `--abort`) |
 | `--parts ID,…` | Explicit part-id list (default: all sealed staging parts) |
-| `--dry-run` | Claim / schema checks only; do not seal or flip `CURRENT` |
-| `--replace DATASET` | Allow dtype/shape change for this name vs sealed `CURRENT` (repeatable; G+1 only) |
+| `--dry-run` | Claim / schema / metadata / drop checks only; do not seal or flip `CURRENT` |
+| `--replace DATASET` | Rebuild this name from the new parts (repeatable; G+1 only) |
+| `--drop DATASET` | Leave this `CURRENT` dataset out of the new generation (repeatable) |
 | `--abort` | Drop a stuck `publishing/<G>/` lock (`--generation` required; refuses `CURRENT`) |
 | `-q` | Quiet |
 
@@ -94,7 +98,7 @@ tet pack climate.tet.d -o climate.tet --remove-package
 
 ## tet gc
 
-Drop leftover `staging/` sessions and sealed generations older than `CURRENT` / `CURRENT-1` (writer protocol decisions D + J). **Dry-run by default.** Does not change `CURRENT`.
+Drop leftover `staging/` sessions and sealed generations older than `CURRENT` / `CURRENT-1` (writer protocol decisions D + J). **Dry-run by default.** Does not change `CURRENT`. Later publishes keep the datasets in `CURRENT`; GC also removes staged parts that were never published.
 
 A local `.tet.d` uses package GC. `s3://bucket/prefix` uses `prune_store` on `S3Store` (feature `tetration-s3`, credentials `TETRATION_S3_*`, path-style). Optional `?generation=G` on the URI protects that generation.
 

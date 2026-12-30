@@ -60,7 +60,7 @@ Build requirements:
 - Rust **1.95+**
 - [maturin](https://www.maturin.rs/) **1.7+**
 
-Release builds pin **`tetration`** from [crates.io](https://crates.io/crates/tetration) (currently **0.8.3**, with the `tetration-s3` feature) — no sibling tetration checkout required.
+Release builds of tet-py **0.8.3** pin **`tetration`** from [crates.io](https://crates.io/crates/tetration) (currently **0.8.3** in that package, with the `tetration-s3` feature) — no sibling tetration checkout required. crates.io currently publishes crate **0.9.0**.
 
 ## Install the CLI (optional)
 
