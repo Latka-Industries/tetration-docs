@@ -99,6 +99,8 @@ nan_mean = []
 | `all_finite` | `operation_all_finite` | boolean |
 | `null_count` | `operation_null_count` | fill from query `fill` or dataset attrs |
 
+Windowed `all_finite`, `any_nan`, and `any_inf` return JSON `null` when a window has fewer real cells than `min_count`. Outside windows those reductions stay `true` or `false`.
+
 **Null count with custom fill:**
 
 ::: code-group
@@ -127,7 +129,7 @@ axis = 0
 | `arg_min` | `operation_argmin_index` | `operation_reduced_argmin`, … |
 | `arg_max` | `operation_argmax_index` | `operation_reduced_argmax`, … |
 
-Scalar returns a logical row-major index into the selection; partial returns index within each reduced fiber.
+Scalar returns a logical row-major index into the selection; partial returns index within each reduced fiber. Empty results — no remaining cells, or a window below `min_count` — return JSON `null`. The scalar key stays present with a `null` value.
 
 ## Tier-C — materialize-required
 
@@ -241,7 +243,7 @@ correlation = 0
 
 :::
 
-Result is row-major `order × order` where `order` is the variable count (the non-observation axis length).
+Result is row-major `order × order` where `order` is the variable count (the non-observation axis length). `correlation` is NaN for every entry that involves a constant variable, including the diagonal. JSON (`full` / `json` / `stats`) writes those entries as `null`; quiet and table print `NaN`.
 
 ## Transforms
 

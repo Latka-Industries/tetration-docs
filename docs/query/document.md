@@ -217,7 +217,7 @@ Worked example: extent **7**, `size` **3** → **bins** → `window_count` **3**
 | `pad` | no | `none` (default) / `0` / `nan` / `fill` — edge fill for short bins or overhanging rolling windows. `fill` needs dataset `_FillValue` / `missing_value` / `fill_value`; `nan` refuses on integer dtypes |
 | `step` | no | Rolling stride (≥ 1). Omitted → 1. Present with `mode` `bins` is rejected |
 | `align` | no | `start` (default) / `end` — short-bin side, or rolling overhang side under pad. Rolling + `align` `end` requires `pad` other than `none` |
-| `min_count` | no | Minimum real (non-pad) cells (1…`size`, default 1). Fewer → NaN for that window |
+| `min_count` | no | Minimum real (non-pad) cells (1…`size`, default 1). Fewer → NaN for a numeric window; JSON `null` for `all_finite`, `any_nan`, `any_inf`, `arg_min`, and `arg_max` |
 
 Requires exactly one reduction. Empty reduction axes mean reduce only within each window along the windowed axis (other axes kept). Not valid with `group_by`, `transform`, covariance/correlation, or materialize-required ops. `execution.window_count` is the number of window positions. All wire dtypes.
 

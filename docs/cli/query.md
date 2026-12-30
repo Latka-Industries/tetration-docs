@@ -27,6 +27,7 @@ Format detection: file extension **`.json` / `.toml`**, else leading **`{`** →
 | `--preview N` | Cap preview sample values when executing (default 64 for full/json, 0 for stats/plan/quiet/table) |
 | `--device DEVICE` | Tier-A/B device routing (`cpu`, `auto`, `metal`, `cuda`, `cuda:N`, `rocm`, `rocm:N`, `cuda:multi`, `rocm:multi`) |
 | `--spill-allow DIR` | Extra spill roots (repeatable; needs `-x` and `-t`) |
+| `--serve` | Keep `-t` open and run one JSON query per stdin line. Each stdout line is `{"elapsed_s":…,"response":…}`. Needs `-x`. `--format` must be `stats`, `json`, or `full`. |
 
 ## Output formats
 
@@ -40,6 +41,8 @@ Format detection: file extension **`.json` / `.toml`**, else leading **`{`** →
 | `table` | ASCII tables: summary, plan, aggregates, optional preview |
 
 Errors go to **stderr** with non-zero exit. See [Exit codes & errors](/cli/exit-codes).
+
+Quiet and table print `null` for an `arg_min` / `arg_max` result with no cells, and for an `all_finite` / `any_nan` / `any_inf` window below `min_count`. Undefined `correlation` entries print as `NaN`. See [Operations](/query/operations).
 
 ## Query document shape
 
@@ -87,6 +90,9 @@ tet query slice.toml -t data.tet -x --format table --preview 6
 
 # Stats JSON (no chunk list)
 tet query mean.toml -t data.tet -x --format stats
+
+# Keep the file open; one JSON query per stdin line
+printf '%s\n' '{"dataset":"temperature","mean":[]}' | tet query -t data.tet -x --serve --format stats
 ```
 
 Transform with sidecar write:

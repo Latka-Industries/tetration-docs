@@ -160,7 +160,7 @@ axis_slice(start_label="2020", stop_label="2024")
 | `f.execute(toml_string)` | TOML query document (Auto detect) |
 | `tet.convert(src, dst.tet)` | local path or single-file `s3://bucket/file`; `.npy`/`.npz`/`.csv`/`.tsv`; h5/netcdf/zarr/parquet extras |
 | `tet.export(src.tet, dst)` / `f.export(dst)` | `.tet` → h5/netcdf/zarr via extras (`[export]` or per-format) |
-| `tet.ingest` / `tet.publish` | Stage / seal `.tet.d` package parts |
+| `tet.ingest` / `tet.publish` | Stage / seal `.tet.d` package parts (`replace=` / `drop=` on local publish) |
 | `tet.pack(package, dest, *, remove_package=False)` | Copy sealed generation → standalone `.tet` (optional delete after verify) |
 | `S3Store.connect` / `.ingest` / `.publish` / `.open` | S3-compatible store ingest + pin |
 | `tet.open("pkg.tet.d")` | Open package via `CURRENT` → packed generation |
@@ -207,7 +207,7 @@ with tet.open("demo.tet.d") as f:
 tet.pack("demo.tet.d", "demo.tet")
 ```
 
-`tet.publish(..., dry_run=True)` matches `tet publish --dry-run` (claim / schema checks only). Pass `replace=["dataset"]` for an opt-in G+1 dtype/shape change vs sealed `CURRENT`. Differing-byte overlaps and schema conflicts raise `CatalogError` with part / dataset detail. `tet.pack` matches `tet pack` on the CLI. Staging GC and publish abort stay CLI-only (`tet gc`, `tet publish --abort`).
+`tet.publish(..., dry_run=True)` matches `tet publish --dry-run` (claim / schema / drop checks only). Publish carries datasets already in sealed `CURRENT` forward. Pass `replace=["dataset"]` to overwrite a published dataset (dtype, shape, values, or metadata). Pass `drop=["dataset"]` to leave a `CURRENT` dataset out of the new generation (`part_ids` may be empty). Differing-byte overlaps and schema conflicts raise `CatalogError` with part / dataset detail. Identical-byte overlaps are allowed. `MemoryStore.publish` / `S3Store.publish` still have no `replace` or `drop`. `tet.pack` matches `tet pack` on the CLI. Staging GC and publish abort stay CLI-only (`tet gc`, `tet publish --abort`).
 
 S3-compatible (endpoint + credentials as args):
 
