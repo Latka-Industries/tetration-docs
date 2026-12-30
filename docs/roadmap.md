@@ -4,7 +4,7 @@
 
 Per-release notes: [crate CHANGELOG](https://github.com/Latka-Industries/tetration/blob/main/CHANGELOG.md) · [tet-py CHANGELOG](https://github.com/Latka-Industries/tet-py/blob/main/CHANGELOG.md) · [version alignment](/python/version-alignment).
 
-Current packages: tetration **0.9.0**; tet-py **0.8.3** (current PyPI).
+Current packages: tetration **0.9.0**; tet-py **0.9.0** (current PyPI).
 
 ---
 

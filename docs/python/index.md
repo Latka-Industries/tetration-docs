@@ -3,7 +3,7 @@
 **[tet-py](https://github.com/Latka-Industries/tet-py)** is the official Python package for Tetration. Install from PyPI, `import tet`, and use the same query engine and `.tet` layout as the Rust crate and `tet` CLI.
 
 ::: tip Current line
-**tet-py 0.8.3** pins crates.io **tetration 0.8.3**. [`pip install tet-py`](https://pypi.org/project/tet-py/).
+**tet-py 0.9.0** pins crates.io **tetration 0.9.0**. [`pip install tet-py`](https://pypi.org/project/tet-py/).
 :::
 
 ## Naming
@@ -76,7 +76,7 @@ tet.pack("demo.tet.d", "demo.tet")
 # tet.pack("demo.tet.d", "demo.tet", remove_package=True)  # after verified copy
 ```
 
-`tet.open` on a `.tet.d` directory follows `CURRENT` and mmaps that generation's `packed.tet`. `tet.pack` copies that sealed image to a standalone `.tet`; pass `remove_package=True` to delete the package only after verify (close pinned readers first). See [CLI packages](/cli/package) for the on-disk layout (`tet gc` / `tet publish --abort` are CLI-only today).
+`tet.open` on a `.tet.d` directory follows `CURRENT` and mmaps that generation's `packed.tet`. Publish carries datasets already in `CURRENT` forward; pass `replace=["dataset"]` to overwrite a published dataset, or `drop=["dataset"]` to leave one out. `tet.pack` copies that sealed image to a standalone `.tet`; pass `remove_package=True` to delete the package only after verify (close pinned readers first). See [CLI packages](/cli/package) for the on-disk layout (`tet gc` / `tet publish --abort` are CLI-only today).
 
 ### S3-compatible store
 

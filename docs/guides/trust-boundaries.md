@@ -54,4 +54,4 @@ Same shape via `tet.run_job("job.toml")`. Fixture: [`csv_verify_query.toml`](htt
 - Not mandatory verify on every open
 - Not full executor / `tet run` fuzz (parse/validate only for jobs)
 
-Current line: tetration **0.9.0**; tet-py **0.8.3**.
+Current line: tetration **0.9.0**; tet-py **0.9.0**.
